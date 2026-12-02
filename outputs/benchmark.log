@@ -1,0 +1,182 @@
+=== zero-knowledge proof-system benchmark ===
+python: 3.12.3
+
+--- 1. compute proof-size tables from published parameters ---
+wrote results.json, sizes_table.txt
+
+--- 2. run toy-model demos (deterministic outcomes) ---
+merkle 1024 leaves: verify=True tamper_leaf=False tamper_proof=False wrong_root=False
+merkle 4096 leaves: verify=True tamper_leaf=False tamper_proof=False wrong_root=False
+merkle 16384 leaves: verify=True tamper_leaf=False tamper_proof=False wrong_root=False
+poly opening: verifies=True tampered=False
+toy DLP: recovered=150000 secret=150000
+
+--- 3. measure toy-model timings (wall clock, snapshot only) ---
+merkle_build_1024: median 1.539 ms (reps 5)
+merkle_build_16384: median 25.621 ms (reps 5)
+merkle_prove_1024: median 0.817 ms (reps 5)
+merkle_verify_1024: median 0.008 ms (reps 5)
+merkle_verify_16384: median 0.011 ms (reps 5)
+poly_commit_open_1024: median 8.273 ms (reps 5)
+ec_scalar_mul: median 0.067 ms (reps 5)
+dlp_bruteforce_200000: median 351.119 ms (reps 3)
+fiat_shamir_per_call: median 0.002 ms (reps 1)
+wrote timings.json, provenance.json
+
+--- parameter-table checks ---
+  PASS tables/groth16-128 — formula 128 vs table 128
+  PASS tables/plonk-480 — formula 480
+  PASS tables/bulletproofs-672 — formula 672
+  PASS tables/labrador-58k-2^20 — formula 58000 vs published 58,000 (CRYPTO 2023)
+  PASS tables/labrador-47k-2^10 — formula 47000 vs published 47,000 (CRYPTO 2023)
+  PASS tables/ligero-anchor-44k — formula 44000 vs published 44,000 (CCS'17)
+  PASS tables/ligero-extended-35k — extended version refines the SHA-256 preimage proof to 35,000 bytes (ePrint 2022/1608)
+  PASS tables/groth16-sapling-192 — formula 192 vs table 192 (2xG1 48B + 1xG2 96B, BLS12-381)
+  PASS tables/plonk-impl-range-768-928 — common implementations 768-928 bytes (spark.money glossaries)
+  PASS tables/labrador-unmodelled-beyond-2^20 — no figure is asserted past the last published anchor
+  PASS tables/scaling-bulletproofs-not-applicable — a fixed-size 64-bit range proof has no constraint-count scaling factor
+  PASS tables/scaling-ligero-32x-2^20 — model-derived sqrt law
+  PASS tables/scaling-labrador-1.23x-2^20 — ratio of the interpolated model sizes within the anchors
+  PASS tables/scaling-stark-illustrative-5.76x — illustrative asymptotic O(log^2 n) ratio on the band
+  PASS tables/stark-band-50-200KB
+  PASS tables/aurora-bound-250KB
+  PASS tables/shockwave-smaller-than-ligero — 10790000 < 31830000
+  PASS tables/schemes-count-7
+  PASS tables/registry-flag-Groth16 — class=pairing-dlp
+  PASS tables/registry-flag-PLONK — class=discrete-log
+  PASS tables/registry-flag-Bulletproofs — class=discrete-log
+  PASS tables/registry-flag-STARK — class=hash
+  PASS tables/registry-flag-Ligero — class=hash
+  PASS tables/registry-flag-Aurora — class=hash
+  PASS tables/registry-flag-LaBRADOR — class=lattice
+  PASS tables/timing-label-source
+
+--- cross-checks against results.json ---
+  PASS xcheck/size-Groth16-1024 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-1024 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-1024 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-1024 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-1024 — recorded 8568 vs recomputed 8568
+  PASS xcheck/size-Aurora-1024 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-1024 — recorded 47000 vs recomputed 47000
+  PASS xcheck/size-Groth16-65536 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-65536 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-65536 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-65536 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-65536 — recorded 68550 vs recomputed 68550
+  PASS xcheck/size-Aurora-65536 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-65536 — recorded 53600 vs recomputed 53600
+  PASS xcheck/size-Groth16-1048576 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-1048576 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-1048576 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-1048576 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-1048576 — recorded 274202 vs recomputed 274202
+  PASS xcheck/size-Aurora-1048576 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-1048576 — recorded 58000 vs recomputed 58000
+  PASS xcheck/size-Groth16-16777216 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-16777216 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-16777216 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-16777216 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-16777216 — recorded 1096808 vs recomputed 1096808
+  PASS xcheck/size-Aurora-16777216 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-16777216 — recorded None vs recomputed None
+  PASS xcheck/scaling-bulletproofs-absent — Bulletproofs has no constraint-count scaling factor
+  PASS xcheck/scaling-Groth16-65536 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-Groth16-1048576 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-Groth16-16777216 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-PLONK-65536 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-PLONK-1048576 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-PLONK-16777216 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-STARK-65536 — recorded 2.5600000000000005 vs 2.5600000000000005
+  PASS xcheck/scaling-STARK-1048576 — recorded 4.0 vs 4.0
+  PASS xcheck/scaling-STARK-16777216 — recorded 5.76 vs 5.76
+  PASS xcheck/scaling-Ligero-65536 — recorded 8.0 vs 8.0
+  PASS xcheck/scaling-Ligero-1048576 — recorded 32.0 vs 32.0
+  PASS xcheck/scaling-Ligero-16777216 — recorded 128.0 vs 128.0
+  PASS xcheck/scaling-Aurora-65536 — recorded 2.5600000000000005 vs 2.5600000000000005
+  PASS xcheck/scaling-Aurora-1048576 — recorded 4.0 vs 4.0
+  PASS xcheck/scaling-Aurora-16777216 — recorded 5.76 vs 5.76
+  PASS xcheck/scaling-LaBRADOR-65536 — recorded 1.1404255319148937 vs 1.1404255319148937
+  PASS xcheck/scaling-LaBRADOR-1048576 — recorded 1.2340425531914894 vs 1.2340425531914894
+  PASS xcheck/scaling-LaBRADOR-16777216 — recorded None, expected unmodelled
+  PASS xcheck/scaling-basis-Groth16 — recorded 'constant: closed-form proof size is independent of constraint count'
+  PASS xcheck/scaling-basis-PLONK — recorded 'constant: closed-form proof size is independent of constraint count'
+  PASS xcheck/scaling-basis-Bulletproofs — recorded 'not applicable: a 64-bit range proof is fixed-size and does not scale with R1CS constraint count'
+  PASS xcheck/scaling-basis-STARK — recorded 'illustrative only: asymptotic O(log^2 n) ratio on the production band, not a measured or model-derived point growth'
+  PASS xcheck/scaling-basis-Ligero — recorded "model-derived: sqrt-scaling law of the pack's anchored Ligero model (ratio sqrt(n2/n1))"
+  PASS xcheck/scaling-basis-Aurora — recorded 'illustrative only: asymptotic O(log^2 n) ratio on the published upper bound, not a measured or model-derived point growth'
+  PASS xcheck/scaling-basis-LaBRADOR — recorded 'model-derived within the published anchors (47,000 at 2^10, 58,000 at 2^20); unmodelled beyond 2^20'
+  PASS xcheck/assumption-shor-Groth16 — class=pairing-dlp
+  PASS xcheck/assumption-setup-Groth16
+  PASS xcheck/assumption-shor-PLONK — class=discrete-log
+  PASS xcheck/assumption-setup-PLONK
+  PASS xcheck/assumption-shor-Bulletproofs — class=discrete-log
+  PASS xcheck/assumption-setup-Bulletproofs
+  PASS xcheck/assumption-shor-STARK — class=hash
+  PASS xcheck/assumption-setup-STARK
+  PASS xcheck/assumption-shor-Ligero — class=hash
+  PASS xcheck/assumption-setup-Ligero
+  PASS xcheck/assumption-shor-Aurora — class=hash
+  PASS xcheck/assumption-setup-Aurora
+  PASS xcheck/assumption-shor-LaBRADOR — class=lattice
+  PASS xcheck/assumption-setup-LaBRADOR
+  PASS xcheck/merkle-verify-1024
+  PASS xcheck/merkle-tamper-leaf-1024
+  PASS xcheck/merkle-tamper-proof-1024
+  PASS xcheck/merkle-wrong-root-1024
+  PASS xcheck/merkle-proof-len-1024
+  PASS xcheck/merkle-verify-4096
+  PASS xcheck/merkle-tamper-leaf-4096
+  PASS xcheck/merkle-tamper-proof-4096
+  PASS xcheck/merkle-wrong-root-4096
+  PASS xcheck/merkle-proof-len-4096
+  PASS xcheck/merkle-verify-16384
+  PASS xcheck/merkle-tamper-leaf-16384
+  PASS xcheck/merkle-tamper-proof-16384
+  PASS xcheck/merkle-wrong-root-16384
+  PASS xcheck/merkle-proof-len-16384
+  PASS xcheck/poly-opening-verifies
+  PASS xcheck/poly-tamper-fails
+  PASS xcheck/dlp-recovered
+  PASS xcheck/dlp-beyond-bound-not-found
+  PASS xcheck/group-law-ok
+  PASS xcheck/migration-Groth16-1024
+  PASS xcheck/migration-PLONK-1024
+  PASS xcheck/migration-Bulletproofs-1024
+  PASS xcheck/migration-STARK-1024
+  PASS xcheck/migration-range-STARK-1024 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-1024
+  PASS xcheck/migration-Aurora-1024
+  PASS xcheck/migration-LaBRADOR-1024
+  PASS xcheck/migration-Groth16-65536
+  PASS xcheck/migration-PLONK-65536
+  PASS xcheck/migration-Bulletproofs-65536
+  PASS xcheck/migration-STARK-65536
+  PASS xcheck/migration-range-STARK-65536 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-65536
+  PASS xcheck/migration-Aurora-65536
+  PASS xcheck/migration-LaBRADOR-65536
+  PASS xcheck/migration-Groth16-1048576
+  PASS xcheck/migration-PLONK-1048576
+  PASS xcheck/migration-Bulletproofs-1048576
+  PASS xcheck/migration-STARK-1048576
+  PASS xcheck/migration-range-STARK-1048576 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-1048576
+  PASS xcheck/migration-Aurora-1048576
+  PASS xcheck/migration-LaBRADOR-1048576
+  PASS xcheck/migration-Groth16-16777216
+  PASS xcheck/migration-PLONK-16777216
+  PASS xcheck/migration-Bulletproofs-16777216
+  PASS xcheck/migration-STARK-16777216
+  PASS xcheck/migration-range-STARK-16777216 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-16777216
+  PASS xcheck/migration-Aurora-16777216
+  PASS xcheck/migration-LaBRADOR-16777216
+  PASS xcheck/anchor-groth16-sapling-192 — recorded 192
+  PASS xcheck/anchor-plonk-impl-range — 768-928 bytes in common implementations
+  PASS xcheck/anchor-ligero-ccs17-44k
+  PASS xcheck/anchor-ligero-extended-35k
+  PASS xcheck/timing-label-source
+  PASS xcheck/timing-label
+
+RESULT: all 152 checks PASSED

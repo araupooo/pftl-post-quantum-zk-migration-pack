@@ -1,0 +1,327 @@
+=== zero-knowledge proof-system benchmarking and migration pack ===
+pack: . (relative path; absolute paths are never printed)
+python: Python 3.12.3
+
+--- 1. self-tests (unedited log -> outputs/kat_selftest.log) ---
+self-test exit code: 0
+=== zero-knowledge toy-model self-tests ===
+
+PASS merkle/valid-proof-verifies
+PASS merkle/tampered-leaf-fails
+PASS merkle/tampered-proof-fails
+PASS merkle/wrong-root-fails
+PASS merkle/proof-len-log2 — proof_len=10 for 1024 leaves
+PASS merkle/proof-len-16
+PASS merkle/root-stable-across-index
+PASS poly/opening-verifies
+PASS poly/tampered-evaluation-fails
+PASS poly/challenge-in-domain
+PASS fiat-shamir/deterministic
+PASS fiat-shamir/transcript-sensitive
+PASS toy-curve/group-law-commutativity
+PASS toy-curve/dlp-recovered — recovered=150000 secret=150000
+PASS toy-curve/dlp-beyond-bound-not-found
+PASS toy-curve/generator-on-curve
+PASS toy-curve/identity
+PASS toy-curve/inverse-is-infinity
+PASS formula/groth16-128-bytes — got 128
+PASS formula/groth16-sapling-192-bytes
+PASS formula/plonk-480-bytes — got 480
+PASS formula/bulletproofs-672-bytes — got 672
+PASS formula/bulletproofs-32bit-608-bytes — got 608
+PASS formula/labrador-58KB-at-2^20 — got 58000
+PASS formula/labrador-47KB-at-2^10 — got 47000
+PASS formula/ligero-anchor-44KB — got 44000
+PASS formula/ligero-grows-with-n
+PASS formula/scaling-groth16-constant
+PASS formula/scaling-ligero-sqrt16
+PASS formula/scaling-stark-log2-squared
+PASS formula/groth16-sapling-192-bytes-computed
+PASS formula/labrador-unmodelled-beyond-2^20
+PASS formula/scaling-bulletproofs-not-applicable
+PASS formula/scaling-labrador-2^20-ratio
+PASS registry/Groth16-shor-flag-agrees — class=pairing-dlp
+PASS registry/PLONK-shor-flag-agrees — class=discrete-log
+PASS registry/Bulletproofs-shor-flag-agrees — class=discrete-log
+PASS registry/STARK-shor-flag-agrees — class=hash
+PASS registry/Ligero-shor-flag-agrees — class=hash
+PASS registry/Aurora-shor-flag-agrees — class=hash
+PASS registry/LaBRADOR-shor-flag-agrees — class=lattice
+PASS registry/dlp-systems-vulnerable
+PASS registry/hash-lattice-systems-safe
+PASS registry/groth16-setup-per-circuit
+PASS registry/stark-setup-none
+PASS registry/plonk-setup-universal
+PASS registry/wrong-label-caught — Groth16 relabelled as hash-based is caught by the derivation
+
+RESULT: all 47 KAT self-tests PASSED
+
+--- 2. run the benchmarks (unedited log -> outputs/benchmark.log) ---
+runner exit code: 0
+=== zero-knowledge proof-system benchmark ===
+python: 3.12.3
+
+--- 1. compute proof-size tables from published parameters ---
+wrote results.json, sizes_table.txt
+
+--- 2. run toy-model demos (deterministic outcomes) ---
+merkle 1024 leaves: verify=True tamper_leaf=False tamper_proof=False wrong_root=False
+merkle 4096 leaves: verify=True tamper_leaf=False tamper_proof=False wrong_root=False
+merkle 16384 leaves: verify=True tamper_leaf=False tamper_proof=False wrong_root=False
+poly opening: verifies=True tampered=False
+toy DLP: recovered=150000 secret=150000
+
+--- 3. measure toy-model timings (wall clock, snapshot only) ---
+merkle_build_1024: median 1.539 ms (reps 5)
+merkle_build_16384: median 25.621 ms (reps 5)
+merkle_prove_1024: median 0.817 ms (reps 5)
+merkle_verify_1024: median 0.008 ms (reps 5)
+merkle_verify_16384: median 0.011 ms (reps 5)
+poly_commit_open_1024: median 8.273 ms (reps 5)
+ec_scalar_mul: median 0.067 ms (reps 5)
+dlp_bruteforce_200000: median 351.119 ms (reps 3)
+fiat_shamir_per_call: median 0.002 ms (reps 1)
+wrote timings.json, provenance.json
+
+--- parameter-table checks ---
+  PASS tables/groth16-128 — formula 128 vs table 128
+  PASS tables/plonk-480 — formula 480
+  PASS tables/bulletproofs-672 — formula 672
+  PASS tables/labrador-58k-2^20 — formula 58000 vs published 58,000 (CRYPTO 2023)
+  PASS tables/labrador-47k-2^10 — formula 47000 vs published 47,000 (CRYPTO 2023)
+  PASS tables/ligero-anchor-44k — formula 44000 vs published 44,000 (CCS'17)
+  PASS tables/ligero-extended-35k — extended version refines the SHA-256 preimage proof to 35,000 bytes (ePrint 2022/1608)
+  PASS tables/groth16-sapling-192 — formula 192 vs table 192 (2xG1 48B + 1xG2 96B, BLS12-381)
+  PASS tables/plonk-impl-range-768-928 — common implementations 768-928 bytes (spark.money glossaries)
+  PASS tables/labrador-unmodelled-beyond-2^20 — no figure is asserted past the last published anchor
+  PASS tables/scaling-bulletproofs-not-applicable — a fixed-size 64-bit range proof has no constraint-count scaling factor
+  PASS tables/scaling-ligero-32x-2^20 — model-derived sqrt law
+  PASS tables/scaling-labrador-1.23x-2^20 — ratio of the interpolated model sizes within the anchors
+  PASS tables/scaling-stark-illustrative-5.76x — illustrative asymptotic O(log^2 n) ratio on the band
+  PASS tables/stark-band-50-200KB
+  PASS tables/aurora-bound-250KB
+  PASS tables/shockwave-smaller-than-ligero — 10790000 < 31830000
+  PASS tables/schemes-count-7
+  PASS tables/registry-flag-Groth16 — class=pairing-dlp
+  PASS tables/registry-flag-PLONK — class=discrete-log
+  PASS tables/registry-flag-Bulletproofs — class=discrete-log
+  PASS tables/registry-flag-STARK — class=hash
+  PASS tables/registry-flag-Ligero — class=hash
+  PASS tables/registry-flag-Aurora — class=hash
+  PASS tables/registry-flag-LaBRADOR — class=lattice
+  PASS tables/timing-label-source
+
+--- cross-checks against results.json ---
+  PASS xcheck/size-Groth16-1024 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-1024 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-1024 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-1024 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-1024 — recorded 8568 vs recomputed 8568
+  PASS xcheck/size-Aurora-1024 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-1024 — recorded 47000 vs recomputed 47000
+  PASS xcheck/size-Groth16-65536 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-65536 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-65536 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-65536 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-65536 — recorded 68550 vs recomputed 68550
+  PASS xcheck/size-Aurora-65536 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-65536 — recorded 53600 vs recomputed 53600
+  PASS xcheck/size-Groth16-1048576 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-1048576 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-1048576 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-1048576 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-1048576 — recorded 274202 vs recomputed 274202
+  PASS xcheck/size-Aurora-1048576 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-1048576 — recorded 58000 vs recomputed 58000
+  PASS xcheck/size-Groth16-16777216 — recorded 128 vs recomputed 128
+  PASS xcheck/size-PLONK-16777216 — recorded 480 vs recomputed 480
+  PASS xcheck/size-Bulletproofs-16777216 — recorded 672 vs recomputed 672
+  PASS xcheck/size-STARK-16777216 — recorded [50000, 200000] vs recomputed [50000, 200000]
+  PASS xcheck/size-Ligero-16777216 — recorded 1096808 vs recomputed 1096808
+  PASS xcheck/size-Aurora-16777216 — recorded 250000 vs recomputed 250000
+  PASS xcheck/size-LaBRADOR-16777216 — recorded None vs recomputed None
+  PASS xcheck/scaling-bulletproofs-absent — Bulletproofs has no constraint-count scaling factor
+  PASS xcheck/scaling-Groth16-65536 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-Groth16-1048576 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-Groth16-16777216 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-PLONK-65536 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-PLONK-1048576 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-PLONK-16777216 — recorded 1.0 vs 1.0
+  PASS xcheck/scaling-STARK-65536 — recorded 2.5600000000000005 vs 2.5600000000000005
+  PASS xcheck/scaling-STARK-1048576 — recorded 4.0 vs 4.0
+  PASS xcheck/scaling-STARK-16777216 — recorded 5.76 vs 5.76
+  PASS xcheck/scaling-Ligero-65536 — recorded 8.0 vs 8.0
+  PASS xcheck/scaling-Ligero-1048576 — recorded 32.0 vs 32.0
+  PASS xcheck/scaling-Ligero-16777216 — recorded 128.0 vs 128.0
+  PASS xcheck/scaling-Aurora-65536 — recorded 2.5600000000000005 vs 2.5600000000000005
+  PASS xcheck/scaling-Aurora-1048576 — recorded 4.0 vs 4.0
+  PASS xcheck/scaling-Aurora-16777216 — recorded 5.76 vs 5.76
+  PASS xcheck/scaling-LaBRADOR-65536 — recorded 1.1404255319148937 vs 1.1404255319148937
+  PASS xcheck/scaling-LaBRADOR-1048576 — recorded 1.2340425531914894 vs 1.2340425531914894
+  PASS xcheck/scaling-LaBRADOR-16777216 — recorded None, expected unmodelled
+  PASS xcheck/scaling-basis-Groth16 — recorded 'constant: closed-form proof size is independent of constraint count'
+  PASS xcheck/scaling-basis-PLONK — recorded 'constant: closed-form proof size is independent of constraint count'
+  PASS xcheck/scaling-basis-Bulletproofs — recorded 'not applicable: a 64-bit range proof is fixed-size and does not scale with R1CS constraint count'
+  PASS xcheck/scaling-basis-STARK — recorded 'illustrative only: asymptotic O(log^2 n) ratio on the production band, not a measured or model-derived point growth'
+  PASS xcheck/scaling-basis-Ligero — recorded "model-derived: sqrt-scaling law of the pack's anchored Ligero model (ratio sqrt(n2/n1))"
+  PASS xcheck/scaling-basis-Aurora — recorded 'illustrative only: asymptotic O(log^2 n) ratio on the published upper bound, not a measured or model-derived point growth'
+  PASS xcheck/scaling-basis-LaBRADOR — recorded 'model-derived within the published anchors (47,000 at 2^10, 58,000 at 2^20); unmodelled beyond 2^20'
+  PASS xcheck/assumption-shor-Groth16 — class=pairing-dlp
+  PASS xcheck/assumption-setup-Groth16
+  PASS xcheck/assumption-shor-PLONK — class=discrete-log
+  PASS xcheck/assumption-setup-PLONK
+  PASS xcheck/assumption-shor-Bulletproofs — class=discrete-log
+  PASS xcheck/assumption-setup-Bulletproofs
+  PASS xcheck/assumption-shor-STARK — class=hash
+  PASS xcheck/assumption-setup-STARK
+  PASS xcheck/assumption-shor-Ligero — class=hash
+  PASS xcheck/assumption-setup-Ligero
+  PASS xcheck/assumption-shor-Aurora — class=hash
+  PASS xcheck/assumption-setup-Aurora
+  PASS xcheck/assumption-shor-LaBRADOR — class=lattice
+  PASS xcheck/assumption-setup-LaBRADOR
+  PASS xcheck/merkle-verify-1024
+  PASS xcheck/merkle-tamper-leaf-1024
+  PASS xcheck/merkle-tamper-proof-1024
+  PASS xcheck/merkle-wrong-root-1024
+  PASS xcheck/merkle-proof-len-1024
+  PASS xcheck/merkle-verify-4096
+  PASS xcheck/merkle-tamper-leaf-4096
+  PASS xcheck/merkle-tamper-proof-4096
+  PASS xcheck/merkle-wrong-root-4096
+  PASS xcheck/merkle-proof-len-4096
+  PASS xcheck/merkle-verify-16384
+  PASS xcheck/merkle-tamper-leaf-16384
+  PASS xcheck/merkle-tamper-proof-16384
+  PASS xcheck/merkle-wrong-root-16384
+  PASS xcheck/merkle-proof-len-16384
+  PASS xcheck/poly-opening-verifies
+  PASS xcheck/poly-tamper-fails
+  PASS xcheck/dlp-recovered
+  PASS xcheck/dlp-beyond-bound-not-found
+  PASS xcheck/group-law-ok
+  PASS xcheck/migration-Groth16-1024
+  PASS xcheck/migration-PLONK-1024
+  PASS xcheck/migration-Bulletproofs-1024
+  PASS xcheck/migration-STARK-1024
+  PASS xcheck/migration-range-STARK-1024 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-1024
+  PASS xcheck/migration-Aurora-1024
+  PASS xcheck/migration-LaBRADOR-1024
+  PASS xcheck/migration-Groth16-65536
+  PASS xcheck/migration-PLONK-65536
+  PASS xcheck/migration-Bulletproofs-65536
+  PASS xcheck/migration-STARK-65536
+  PASS xcheck/migration-range-STARK-65536 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-65536
+  PASS xcheck/migration-Aurora-65536
+  PASS xcheck/migration-LaBRADOR-65536
+  PASS xcheck/migration-Groth16-1048576
+  PASS xcheck/migration-PLONK-1048576
+  PASS xcheck/migration-Bulletproofs-1048576
+  PASS xcheck/migration-STARK-1048576
+  PASS xcheck/migration-range-STARK-1048576 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-1048576
+  PASS xcheck/migration-Aurora-1048576
+  PASS xcheck/migration-LaBRADOR-1048576
+  PASS xcheck/migration-Groth16-16777216
+  PASS xcheck/migration-PLONK-16777216
+  PASS xcheck/migration-Bulletproofs-16777216
+  PASS xcheck/migration-STARK-16777216
+  PASS xcheck/migration-range-STARK-16777216 — recorded [800000, 3200000] vs [800000, 3200000]
+  PASS xcheck/migration-Ligero-16777216
+  PASS xcheck/migration-Aurora-16777216
+  PASS xcheck/migration-LaBRADOR-16777216
+  PASS xcheck/anchor-groth16-sapling-192 — recorded 192
+  PASS xcheck/anchor-plonk-impl-range — 768-928 bytes in common implementations
+  PASS xcheck/anchor-ligero-ccs17-44k
+  PASS xcheck/anchor-ligero-extended-35k
+  PASS xcheck/timing-label-source
+  PASS xcheck/timing-label
+
+RESULT: all 152 checks PASSED
+
+--- 3. regenerate deterministic manifests (snapshot transcripts pending) ---
+wrote SHA256SUMS (25 files)
+8865a53b273e67baf22edfb0b48061dff3007eac533ecf055403202e2ebda969  ./.github/workflows/reproduce.yml
+4f7c1ed44c364e63b570ca21f70af6f66e089aa5b34b0be808a01dcc4d1baf39  ./CITATIONS.md
+2d15d75bfe7d46195cdbe07ddd8faff23138646e815e4b4c7ccda295ce13945b  ./LICENSE
+e2c495e21098dab708703c274117440a0a62ecbfaffe79ba7b0831840ec850cf  ./README.md
+c3bc515857ee55f647107912a50a29c1ea75b42cd0743e3bf8ebdcf13880e91f  ./index.html
+36b3ddd0a3933b612060c114dc44759ec836d703a3a49b49625353b9fcbeb635  ./model/parameters.py
+77beb7a3c9cdcaf8df77f7eb10f139140d3d564af5506347dd3ed69125a71487  ./model/proof_demo.py
+12fb20fee42f38a6b1fc1b76bfa054eab7bc9216bb22309eddd5de46b7bde03a  ./model/run.py
+87865e35fccc8b9d656820b5c84e1e9c9dc7e2fe491be7b40d98eaa5a02d1ef3  ./model/selftest.py
+c4dbc54e5763e3b069549ea4feee834a1e7951f002f5eccb6b85221702782d0c  ./model/zk_models.py
+c16abb8985051e74ea3abe53d5d07877edc1de650a0d614ca41aff999e26813e  ./outputs/kat_selftest.log
+8e6db519f3ca72516205b485499c8d2aba340160f1a689f43e66b2b99f1852e4  ./outputs/results.json
+ed8efd266a6c6eef8a8ca7f3a5159e03e5b581a1b7026a883818712e9557346a  ./outputs/sizes_table.txt
+7b7faee532d9dee5e50f8f79576157ef918302b048ec4c35be738400985c2262  ./reports/benchmarks.md
+55ed3146d1e83acdb88d8843c1f3f79753a20e6a184a722ac8f35ac6411ac3e7  ./reports/claim-index.md
+6066bb74deb33922689c834e5b9d53d3b72a9ee4d223b11d40bad0c19df19d05  ./reports/failure-modes.md
+73072b186d2159055f0037a530735af9483b506080f1d1dfab756dde0ec312b5  ./reports/migration-roadmap.md
+26106bd07351e62f4559700f79e368f53a70eae246111eecb988e392f4e8e75a  ./research/research-report.md
+a6fa051c0e2ee35e56605922b839f852e1e541d3001b46d09827bf555c4f79c9  ./scripts/check_claims.py
+f4e6c33d486b8894bc9d55a7d06ebdc03e4833bdba255f89459b7a2f0c44e583  ./scripts/check_narrative.py
+c27864028dba68eab49743fdb8b9302954fdb57a801a637ac5f282553c7dfacd  ./scripts/clean_reproduce.sh
+f769f434316326cf2a96bdf06ef229d57d471c9ea81c5cea6a5ec09f33121c82  ./scripts/make_manifests.sh
+965149c60d65b2e682bd16f1a4db80cb80556fa640f5fc35e72cb3fd2b3743bd  ./scripts/mutation_tests.py
+cc027834391e86da96a973a086f38046d1e0462a485586b97b437a8a629649f8  ./scripts/run_all.sh
+e9f08d1cac6d522ca24abc738bf95560a0cf97a2b20bcda2dfebbfe065f4241e  ./scripts/verify_digests.sh
+wrote outputs/SHA256SUMS (3 files)
+8e6db519f3ca72516205b485499c8d2aba340160f1a689f43e66b2b99f1852e4  results.json
+ed8efd266a6c6eef8a8ca7f3a5159e03e5b581a1b7026a883818712e9557346a  sizes_table.txt
+c16abb8985051e74ea3abe53d5d07877edc1de650a0d614ca41aff999e26813e  kat_selftest.log
+wrote outputs/SNAPSHOT-SHA256SUMS (3 files)
+0fe869eaa4f18a5bf815c6cdfe48d39cc60b5656c99dad268c60f0f797b68a17  benchmark.log
+5c625b793face27d41e814143df6b110e4af87aeb9044599ca4042e5a2f9ea37  provenance.json
+c34513e2b26f80f85ee58f584859d25c008caec0eba491a74170adc94d819d97  timings.json
+wrote MANIFESTS.md
+
+--- 4. verify digests (root + per-outputs; snapshot skipped mid-run) ---
+--- root manifest ---
+./.github/workflows/reproduce.yml: OK
+./CITATIONS.md: OK
+./LICENSE: OK
+./README.md: OK
+./index.html: OK
+./model/parameters.py: OK
+./model/proof_demo.py: OK
+./model/run.py: OK
+./model/selftest.py: OK
+./model/zk_models.py: OK
+./outputs/kat_selftest.log: OK
+./outputs/results.json: OK
+./outputs/sizes_table.txt: OK
+./reports/benchmarks.md: OK
+./reports/claim-index.md: OK
+./reports/failure-modes.md: OK
+./reports/migration-roadmap.md: OK
+./research/research-report.md: OK
+./scripts/check_claims.py: OK
+./scripts/check_narrative.py: OK
+./scripts/clean_reproduce.sh: OK
+./scripts/make_manifests.sh: OK
+./scripts/mutation_tests.py: OK
+./scripts/run_all.sh: OK
+./scripts/verify_digests.sh: OK
+--- per-outputs manifest ---
+results.json: OK
+sizes_table.txt: OK
+kat_selftest.log: OK
+--- snapshot manifest SKIPPED (mid-run; see header) ---
+
+--- 5. mutation tests (broken parameters must FAIL) ---
+=== mutation tests (broken parameters must FAIL) ===
+  DETECTED groth16_bytes_wrong (BN254 proof 128 -> 129): failed checks: ['tables/groth16-128'] (expected marker: tables/groth16-128)
+  DETECTED bulletproofs_range_wrong (64-bit range 672 -> 671): failed checks: ['tables/bulletproofs-672'] (expected marker: tables/bulletproofs-672)
+  DETECTED labrador_2_20_wrong (58,000 -> 57,000): failed checks: ['tables/labrador-58k-2^20', 'tables/scaling-labrador-1.23x-2^20', 'xcheck/size-LaBRADOR-65536', 'xcheck/size-LaBRADOR-1048576', 'xcheck/scaling-LaBRADOR-65536', 'xcheck/scaling-LaBRADOR-1048576', 'xcheck/migration-LaBRADOR-65536', 'xcheck/migration-LaBRADOR-1048576'] (expected marker: tables/labrador-58k-2^20)
+  DETECTED assumption_flip (Groth16 shor_vulnerable True -> False): failed checks: ['tables/registry-flag-Groth16', 'xcheck/assumption-shor-Groth16'] (expected marker: tables/registry-flag-Groth16)
+  DETECTED ligero_anchor_wrong (SHA-256 anchor 44,000 -> 45,000): failed checks: ['tables/ligero-anchor-44k', 'xcheck/size-Ligero-1024', 'xcheck/size-Ligero-65536', 'xcheck/size-Ligero-1048576', 'xcheck/size-Ligero-16777216', 'xcheck/migration-Ligero-1024', 'xcheck/migration-Ligero-65536', 'xcheck/migration-Ligero-1048576', 'xcheck/migration-Ligero-16777216', 'xcheck/anchor-ligero-ccs17-44k'] (expected marker: tables/ligero-anchor-44k)
+  DETECTED timing_label_source_flipped (label claims production performance): failed checks: ['tables/timing-label-source', 'xcheck/timing-label-source'] (expected marker: xcheck/timing-label-source)
+  DETECTED timing_label_source_fresh_process: fresh-process exit 0 (expected marker: xcheck/timing-label-source)
+  DETECTED timing_label_results_flipped: failed checks: ['xcheck/timing-label'] (expected marker: xcheck/timing-label)
+
+RESULT: all 8 mutations DETECTED
+
+=== run_all.sh main pipeline: ALL STEPS PASSED ===

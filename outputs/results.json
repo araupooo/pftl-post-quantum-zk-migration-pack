@@ -1,0 +1,512 @@
+{
+  "anchors": {
+    "groth16_sapling_bytes": {
+      "basis": "3 group elements: 2xG1(48B) + 1xG2(96B) on BLS12-381 (Zcash Protocol Specification, Sapling)",
+      "bytes": 192
+    },
+    "ligero_sha256_preimage_bytes_ccs17": {
+      "basis": "SHA-256 preimage proof, CCS'17 (Ames et al.)",
+      "bytes": 44000
+    },
+    "ligero_sha256_preimage_bytes_extended": {
+      "basis": "SHA-256 preimage proof, extended version (ePrint 2022/1608)",
+      "bytes": 35000
+    },
+    "plonk_proof_bytes_impl_range": {
+      "basis": "common implementations, 768-928 bytes (spark.money glossaries; CITATIONS.md #22)",
+      "bytes": [
+        768,
+        928
+      ]
+    }
+  },
+  "assumption_registry": {
+    "Aurora": {
+      "assumption": "hash function in the random-oracle model",
+      "assumption_class": "hash",
+      "setup": "none (transparent)",
+      "shor_vulnerable": false
+    },
+    "Bulletproofs": {
+      "assumption": "discrete logarithm (Pedersen commitments)",
+      "assumption_class": "discrete-log",
+      "setup": "none",
+      "shor_vulnerable": true
+    },
+    "Groth16": {
+      "assumption": "discrete logarithm / pairing (generic bilinear group model)",
+      "assumption_class": "pairing-dlp",
+      "setup": "per-circuit trusted",
+      "shor_vulnerable": true
+    },
+    "LaBRADOR": {
+      "assumption": "Module-SIS (Module Short Integer Solution)",
+      "assumption_class": "lattice",
+      "setup": "none (transparent)",
+      "shor_vulnerable": false
+    },
+    "Ligero": {
+      "assumption": "collision-resistant hash function",
+      "assumption_class": "hash",
+      "setup": "none (transparent)",
+      "shor_vulnerable": false
+    },
+    "PLONK": {
+      "assumption": "discrete logarithm (KZG polynomial commitments)",
+      "assumption_class": "discrete-log",
+      "setup": "universal updatable trusted (SRS)",
+      "shor_vulnerable": true
+    },
+    "STARK": {
+      "assumption": "collision-resistant hash function",
+      "assumption_class": "hash",
+      "setup": "none (transparent)",
+      "shor_vulnerable": false
+    }
+  },
+  "demos": {
+    "dlp": {
+      "dlp_beyond_bound_found": null,
+      "dlp_recovered": 150000,
+      "dlp_recovered_equals_secret": true,
+      "field_prime": 2147483647,
+      "generator": [
+        1,
+        327109005
+      ],
+      "group_law_commutativity_ok": true,
+      "secret": 150000,
+      "target": [
+        1793414397,
+        1878761579
+      ]
+    },
+    "merkle": {
+      "1024": {
+        "n_leaves": 1024,
+        "proof_bytes": 320,
+        "proof_len": 10,
+        "root_hex": "d2e547a70f8317ca7c005bf62d90234be796e58dbbdaa3c359292417f0f40759",
+        "tamper_leaf_verifies": false,
+        "tamper_proof_verifies": false,
+        "verify_ok": true,
+        "wrong_root_verifies": false
+      },
+      "16384": {
+        "n_leaves": 16384,
+        "proof_bytes": 448,
+        "proof_len": 14,
+        "root_hex": "53b8b3bfc7e0e450e1e90587138d0ea7970d5bab19058058f03470eda35faa2a",
+        "tamper_leaf_verifies": false,
+        "tamper_proof_verifies": false,
+        "verify_ok": true,
+        "wrong_root_verifies": false
+      },
+      "4096": {
+        "n_leaves": 4096,
+        "proof_bytes": 384,
+        "proof_len": 12,
+        "root_hex": "5f34b07d61a5af1cb6463c5aae5a3b8eefda54635baaddad3e6f5e7992affeff",
+        "tamper_leaf_verifies": false,
+        "tamper_proof_verifies": false,
+        "verify_ok": true,
+        "wrong_root_verifies": false
+      }
+    },
+    "poly_commit": {
+      "challenge_point": 263,
+      "commitment_root_hex": "163df49c4e25a699803636e40843ba7d9c5ca3868bb6b4ea5cd50322f4060eb2",
+      "degree": 64,
+      "n_evals": 1024,
+      "opening_verifies": true,
+      "tampered_evaluation_verifies": false
+    }
+  },
+  "labels": {
+    "demos": "MEASURED (outcomes): toy models run locally; deterministic, no wall clock involved",
+    "sizes": "COMPUTED-FROM-PUBLISHED: arithmetic on published anchors and formulas; not new measurements",
+    "timings": "MEASURED (wall clock): see outputs/timings.json; toy models only, NOT production performance"
+  },
+  "migration_costs": {
+    "1024": {
+      "Aurora": {
+        "calldata_gas_at_16_per_byte": 4000000,
+        "kind": "upper-bound",
+        "proof_bytes_point": 250000
+      },
+      "Bulletproofs": {
+        "calldata_gas_at_16_per_byte": 10752,
+        "kind": "point-range-proof-64bit",
+        "proof_bytes_point": 672
+      },
+      "Groth16": {
+        "calldata_gas_at_16_per_byte": 2048,
+        "kind": "point",
+        "proof_bytes_point": 128
+      },
+      "LaBRADOR": {
+        "calldata_gas_at_16_per_byte": 752000,
+        "kind": "model",
+        "proof_bytes_point": 47000
+      },
+      "Ligero": {
+        "calldata_gas_at_16_per_byte": 137088,
+        "kind": "model",
+        "proof_bytes_point": 8568
+      },
+      "PLONK": {
+        "calldata_gas_at_16_per_byte": 7680,
+        "kind": "point",
+        "proof_bytes_point": 480
+      },
+      "STARK": {
+        "calldata_gas_at_16_per_byte": 2000000,
+        "calldata_gas_range": [
+          800000,
+          3200000
+        ],
+        "kind": "range",
+        "proof_bytes_point": 125000
+      }
+    },
+    "1048576": {
+      "Aurora": {
+        "calldata_gas_at_16_per_byte": 4000000,
+        "kind": "upper-bound",
+        "proof_bytes_point": 250000
+      },
+      "Bulletproofs": {
+        "calldata_gas_at_16_per_byte": 10752,
+        "kind": "point-range-proof-64bit",
+        "proof_bytes_point": 672
+      },
+      "Groth16": {
+        "calldata_gas_at_16_per_byte": 2048,
+        "kind": "point",
+        "proof_bytes_point": 128
+      },
+      "LaBRADOR": {
+        "calldata_gas_at_16_per_byte": 928000,
+        "kind": "model",
+        "proof_bytes_point": 58000
+      },
+      "Ligero": {
+        "calldata_gas_at_16_per_byte": 4387232,
+        "kind": "model",
+        "proof_bytes_point": 274202
+      },
+      "PLONK": {
+        "calldata_gas_at_16_per_byte": 7680,
+        "kind": "point",
+        "proof_bytes_point": 480
+      },
+      "STARK": {
+        "calldata_gas_at_16_per_byte": 2000000,
+        "calldata_gas_range": [
+          800000,
+          3200000
+        ],
+        "kind": "range",
+        "proof_bytes_point": 125000
+      }
+    },
+    "16777216": {
+      "Aurora": {
+        "calldata_gas_at_16_per_byte": 4000000,
+        "kind": "upper-bound",
+        "proof_bytes_point": 250000
+      },
+      "Bulletproofs": {
+        "calldata_gas_at_16_per_byte": 10752,
+        "kind": "point-range-proof-64bit",
+        "proof_bytes_point": 672
+      },
+      "Groth16": {
+        "calldata_gas_at_16_per_byte": 2048,
+        "kind": "point",
+        "proof_bytes_point": 128
+      },
+      "LaBRADOR": {
+        "calldata_gas_at_16_per_byte": null,
+        "kind": "unmodelled",
+        "proof_bytes_point": null
+      },
+      "Ligero": {
+        "calldata_gas_at_16_per_byte": 17548928,
+        "kind": "model",
+        "proof_bytes_point": 1096808
+      },
+      "PLONK": {
+        "calldata_gas_at_16_per_byte": 7680,
+        "kind": "point",
+        "proof_bytes_point": 480
+      },
+      "STARK": {
+        "calldata_gas_at_16_per_byte": 2000000,
+        "calldata_gas_range": [
+          800000,
+          3200000
+        ],
+        "kind": "range",
+        "proof_bytes_point": 125000
+      }
+    },
+    "65536": {
+      "Aurora": {
+        "calldata_gas_at_16_per_byte": 4000000,
+        "kind": "upper-bound",
+        "proof_bytes_point": 250000
+      },
+      "Bulletproofs": {
+        "calldata_gas_at_16_per_byte": 10752,
+        "kind": "point-range-proof-64bit",
+        "proof_bytes_point": 672
+      },
+      "Groth16": {
+        "calldata_gas_at_16_per_byte": 2048,
+        "kind": "point",
+        "proof_bytes_point": 128
+      },
+      "LaBRADOR": {
+        "calldata_gas_at_16_per_byte": 857600,
+        "kind": "model",
+        "proof_bytes_point": 53600
+      },
+      "Ligero": {
+        "calldata_gas_at_16_per_byte": 1096800,
+        "kind": "model",
+        "proof_bytes_point": 68550
+      },
+      "PLONK": {
+        "calldata_gas_at_16_per_byte": 7680,
+        "kind": "point",
+        "proof_bytes_point": 480
+      },
+      "STARK": {
+        "calldata_gas_at_16_per_byte": 2000000,
+        "calldata_gas_range": [
+          800000,
+          3200000
+        ],
+        "kind": "range",
+        "proof_bytes_point": 125000
+      }
+    }
+  },
+  "scaling_basis": {
+    "Aurora": "illustrative only: asymptotic O(log^2 n) ratio on the published upper bound, not a measured or model-derived point growth",
+    "Bulletproofs": "not applicable: a 64-bit range proof is fixed-size and does not scale with R1CS constraint count",
+    "Groth16": "constant: closed-form proof size is independent of constraint count",
+    "LaBRADOR": "model-derived within the published anchors (47,000 at 2^10, 58,000 at 2^20); unmodelled beyond 2^20",
+    "Ligero": "model-derived: sqrt-scaling law of the pack's anchored Ligero model (ratio sqrt(n2/n1))",
+    "PLONK": "constant: closed-form proof size is independent of constraint count",
+    "STARK": "illustrative only: asymptotic O(log^2 n) ratio on the production band, not a measured or model-derived point growth"
+  },
+  "scaling_from_2_10": {
+    "Aurora": {
+      "1024": 1.0,
+      "1048576": 4.0,
+      "16777216": 5.76,
+      "65536": 2.5600000000000005
+    },
+    "Groth16": {
+      "1024": 1.0,
+      "1048576": 1.0,
+      "16777216": 1.0,
+      "65536": 1.0
+    },
+    "LaBRADOR": {
+      "1024": 1.0,
+      "1048576": 1.2340425531914894,
+      "16777216": null,
+      "65536": 1.1404255319148937
+    },
+    "Ligero": {
+      "1024": 1.0,
+      "1048576": 32.0,
+      "16777216": 128.0,
+      "65536": 8.0
+    },
+    "PLONK": {
+      "1024": 1.0,
+      "1048576": 1.0,
+      "16777216": 1.0,
+      "65536": 1.0
+    },
+    "STARK": {
+      "1024": 1.0,
+      "1048576": 4.0,
+      "16777216": 5.76,
+      "65536": 2.5600000000000005
+    }
+  },
+  "shockwave_r1cs": {
+    "constraints": 16777216,
+    "ligero_proof_bytes_same_size": 31830000,
+    "proof_bytes": 10790000,
+    "source": "Gajland et al., ePrint 2022/1048"
+  },
+  "sizes": {
+    "1024": {
+      "Aurora": {
+        "basis": "upper bound <250 KB @ 128-bit security for several-million constraints (EUROCRYPT 2019 abstract)",
+        "bytes": 250000,
+        "kind": "upper-bound"
+      },
+      "Bulletproofs": {
+        "basis": "(2*log2(64)+9) elements x 32B (ePrint 2017/1066 abstract)",
+        "bytes": 672,
+        "kind": "point-range-proof-64bit"
+      },
+      "Groth16": {
+        "basis": "3 group elements: 2xG1(32B) + 1xG2(64B) compressed BN254 (ePrint 2016/260)",
+        "bytes": 128,
+        "kind": "point"
+      },
+      "LaBRADOR": {
+        "basis": "MODEL: at/below published 2^10 point (47 KB @ 2^10, 58 KB @ 2^20, CRYPTO 2023)",
+        "bytes": 47000,
+        "kind": "model"
+      },
+      "Ligero": {
+        "basis": "MODEL: sqrt-scaling from CCS'17 anchor (44 KB @ ~27k-gate SHA-256 preimage, 2^-40 soundness)",
+        "bytes": 8568,
+        "kind": "model"
+      },
+      "PLONK": {
+        "basis": "GWC19 original construction over a 256-bit field (ePrint 2019/953, Tables 1-2)",
+        "bytes": 480,
+        "kind": "point"
+      },
+      "STARK": {
+        "basis": "production band 50-200 KB (StarkNet/Cairo, Plonky2/3); asymptotic O(log^2 n) (ePrint 2018/046)",
+        "bytes": [
+          50000,
+          200000
+        ],
+        "kind": "range"
+      }
+    },
+    "1048576": {
+      "Aurora": {
+        "basis": "upper bound <250 KB @ 128-bit security for several-million constraints (EUROCRYPT 2019 abstract)",
+        "bytes": 250000,
+        "kind": "upper-bound"
+      },
+      "Bulletproofs": {
+        "basis": "(2*log2(64)+9) elements x 32B (ePrint 2017/1066 abstract)",
+        "bytes": 672,
+        "kind": "point-range-proof-64bit"
+      },
+      "Groth16": {
+        "basis": "3 group elements: 2xG1(32B) + 1xG2(64B) compressed BN254 (ePrint 2016/260)",
+        "bytes": 128,
+        "kind": "point"
+      },
+      "LaBRADOR": {
+        "basis": "MODEL: at published 2^20 point (47 KB @ 2^10, 58 KB @ 2^20, CRYPTO 2023)",
+        "bytes": 58000,
+        "kind": "model"
+      },
+      "Ligero": {
+        "basis": "MODEL: sqrt-scaling from CCS'17 anchor (44 KB @ ~27k-gate SHA-256 preimage, 2^-40 soundness)",
+        "bytes": 274202,
+        "kind": "model"
+      },
+      "PLONK": {
+        "basis": "GWC19 original construction over a 256-bit field (ePrint 2019/953, Tables 1-2)",
+        "bytes": 480,
+        "kind": "point"
+      },
+      "STARK": {
+        "basis": "production band 50-200 KB (StarkNet/Cairo, Plonky2/3); asymptotic O(log^2 n) (ePrint 2018/046)",
+        "bytes": [
+          50000,
+          200000
+        ],
+        "kind": "range"
+      }
+    },
+    "16777216": {
+      "Aurora": {
+        "basis": "upper bound <250 KB @ 128-bit security for several-million constraints (EUROCRYPT 2019 abstract)",
+        "bytes": 250000,
+        "kind": "upper-bound"
+      },
+      "Bulletproofs": {
+        "basis": "(2*log2(64)+9) elements x 32B (ePrint 2017/1066 abstract)",
+        "bytes": 672,
+        "kind": "point-range-proof-64bit"
+      },
+      "Groth16": {
+        "basis": "3 group elements: 2xG1(32B) + 1xG2(64B) compressed BN254 (ePrint 2016/260)",
+        "bytes": 128,
+        "kind": "point"
+      },
+      "LaBRADOR": {
+        "basis": "UNMODELLED beyond published anchors (47 KB @ 2^10, 58 KB @ 2^20, CRYPTO 2023)",
+        "bytes": null,
+        "kind": "unmodelled"
+      },
+      "Ligero": {
+        "basis": "MODEL: sqrt-scaling from CCS'17 anchor (44 KB @ ~27k-gate SHA-256 preimage, 2^-40 soundness)",
+        "bytes": 1096808,
+        "kind": "model"
+      },
+      "PLONK": {
+        "basis": "GWC19 original construction over a 256-bit field (ePrint 2019/953, Tables 1-2)",
+        "bytes": 480,
+        "kind": "point"
+      },
+      "STARK": {
+        "basis": "production band 50-200 KB (StarkNet/Cairo, Plonky2/3); asymptotic O(log^2 n) (ePrint 2018/046)",
+        "bytes": [
+          50000,
+          200000
+        ],
+        "kind": "range"
+      }
+    },
+    "65536": {
+      "Aurora": {
+        "basis": "upper bound <250 KB @ 128-bit security for several-million constraints (EUROCRYPT 2019 abstract)",
+        "bytes": 250000,
+        "kind": "upper-bound"
+      },
+      "Bulletproofs": {
+        "basis": "(2*log2(64)+9) elements x 32B (ePrint 2017/1066 abstract)",
+        "bytes": 672,
+        "kind": "point-range-proof-64bit"
+      },
+      "Groth16": {
+        "basis": "3 group elements: 2xG1(32B) + 1xG2(64B) compressed BN254 (ePrint 2016/260)",
+        "bytes": 128,
+        "kind": "point"
+      },
+      "LaBRADOR": {
+        "basis": "MODEL: log-linear interpolation between published points (47 KB @ 2^10, 58 KB @ 2^20, CRYPTO 2023)",
+        "bytes": 53600,
+        "kind": "model"
+      },
+      "Ligero": {
+        "basis": "MODEL: sqrt-scaling from CCS'17 anchor (44 KB @ ~27k-gate SHA-256 preimage, 2^-40 soundness)",
+        "bytes": 68550,
+        "kind": "model"
+      },
+      "PLONK": {
+        "basis": "GWC19 original construction over a 256-bit field (ePrint 2019/953, Tables 1-2)",
+        "bytes": 480,
+        "kind": "point"
+      },
+      "STARK": {
+        "basis": "production band 50-200 KB (StarkNet/Cairo, Plonky2/3); asymptotic O(log^2 n) (ePrint 2018/046)",
+        "bytes": [
+          50000,
+          200000
+        ],
+        "kind": "range"
+      }
+    }
+  },
+  "timing_label": "toy-model local timings (pure-Python SHA-256 Merkle and small-field elliptic-curve demos); NOT production prover performance"
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post-Quantum Zero-Knowledge Migration Evidence Pack</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2em auto; padding: 0 1em; line-height: 1.5; }
+table { border-collapse: collapse; margin: 1em 0; }
+td, th { border: 1px solid #999; padding: 0.35em 0.7em; text-align: left; }
+code { background: #f0f0f0; padding: 0 0.25em; }
+</style>
+</head>
+<body>
+<h1>Post-Quantum Zero-Knowledge Migration Evidence Pack</h1>
+<p>Audit of the quantum exposure of zero-knowledge proof systems
+(Groth16, PLONK, Bulletproofs — all discrete-log based and
+Shor-vulnerable) and evaluation of hash-based and lattice-based
+alternatives (STARKs, Ligero, Aurora, LaBRADOR), with a migration
+roadmap and runnable benchmarks. All figures are traced to primary
+sources in <code>CITATIONS.md</code>; every claim is indexed in
+<code>reports/claim-index.md</code>.</p>
+
+<h2>Headline findings</h2>
+<ul>
+<li>Groth16 proofs are 128 bytes, PLONK 480 bytes, Bulletproofs
+672 bytes for a 64-bit range proof — and all three rest on
+assumptions Shor's algorithm breaks in polynomial time.</li>
+<li>Bulletproofs keep privacy after a discrete-log break (Pedersen
+commitments are perfectly hiding) but lose soundness.</li>
+<li>STARK proofs are 50,000–200,000 bytes in production; Aurora
+under 250,000 bytes; Ligero 44,000 bytes for a SHA-256 preimage;
+LaBRADOR 58,000 bytes at 2^20 constraints — the smallest concrete
+point figure among the quantum-safe systems at that size (STARK
+production proofs are a 50,000–200,000-byte band, so a STARK proof
+can be smaller).</li>
+<li>LaBRADOR's published parameters can fail completeness
+(Wang &amp; Xiang, Nov 2026) and three implementations were
+broken — re-derive parameters, do not copy them.</li>
+<li>Wrapping a STARK in Groth16 for cheap on-chain verification
+re-introduces the quantum-vulnerable layer at the wrap.</li>
+</ul>
+
+<h2>Proof sizes at 2^20 constraints (bytes, from published parameters)</h2>
+<table>
+<tr><th>System</th><th>Proof size</th><th>Assumption</th><th>Shor-vulnerable</th></tr>
+<tr><td>Groth16</td><td>128</td><td>pairing / discrete log</td><td>yes</td></tr>
+<tr><td>PLONK</td><td>480</td><td>discrete log (KZG)</td><td>yes</td></tr>
+<tr><td>Bulletproofs</td><td>672 (64-bit range)</td><td>discrete log</td><td>yes (soundness)</td></tr>
+<tr><td>STARK</td><td>50,000–200,000</td><td>hash only</td><td>no</td></tr>
+<tr><td>Ligero</td><td>274,202 (model)</td><td>hash only</td><td>no</td></tr>
+<tr><td>Aurora</td><td>&lt; 250,000</td><td>hash only</td><td>no</td></tr>
+<tr><td>LaBRADOR</td><td>58,000</td><td>Module-SIS</td><td>no</td></tr>
+</table>
+
+<h2>Toy-model timings (this machine only, NOT production performance)</h2>
+<ul>
+<li>The fastest operation is fiat_shamir_per_call (a single SHA-256 challenge derivation, under 0.02 ms).</li>
+<li>The slowest operation is dlp_bruteforce_200000 (recovering a 150,000-step discrete log on the toy curve by repeated addition, median 351.119 ms).</li>
+<li>All tamper tests fail verification, as they must: flipped leaf byte, flipped proof sibling, wrong root, tampered polynomial evaluation.</li>
+</ul>
+
+<h2>Verification</h2>
+<ul>
+<li>All 152 checks PASSED in the benchmark run (<code>outputs/benchmark.log</code>).</li>
+<li>All 47 KAT self-tests PASSED (<code>outputs/kat_selftest.log</code>).</li>
+<li>All 8 mutations DETECTED (<code>scripts/mutation_tests.py</code>).</li>
+<li>2 UNTESTABLE claims in the index: C29 (production prover/verifier times not measured here) and C30 (on-chain STARK verification cost not computed here).</li>
+<li>Reproduce with <code>bash scripts/run_all.sh</code> and
+<code>bash scripts/clean_reproduce.sh</code>; verify digests with
+<code>sh scripts/verify_digests.sh</code>.</li>
+</ul>
+</body>
+</html>

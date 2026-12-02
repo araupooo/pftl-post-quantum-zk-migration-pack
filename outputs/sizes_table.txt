@@ -1,0 +1,47 @@
+Proof sizes by circuit size (bytes; from published parameters)
+===============================================================
+
+Kinds: point = closed-form published figure; range = published
+production band; upper-bound = published upper bound only;
+model = anchored scaling model (see basis column);
+unmodelled = beyond the published anchors; no figure asserted.
+Bulletproofs is a 64-bit range proof, not a general-circuit
+proof; its row is the range-proof size at that bit length.
+
+scheme                    2^10            2^16            2^20            2^24  kind
+------------------------------------------------------------------------------------
+Groth16                    128             128             128             128  point
+PLONK                      480             480             480             480  point
+Bulletproofs               672             672             672             672  point-range-proof-64bit
+STARK           50,000-200,000  50,000-200,000  50,000-200,000  50,000-200,000  range
+Ligero                   8,568          68,550         274,202       1,096,808  model
+Aurora                 250,000         250,000         250,000         250,000  upper-bound
+LaBRADOR                47,000          53,600          58,000      unmodelled  model
+
+Bases:
+  Groth16: 3 group elements: 2xG1(32B) + 1xG2(64B) compressed BN254 (ePrint 2016/260)
+  PLONK: GWC19 original construction over a 256-bit field (ePrint 2019/953, Tables 1-2)
+  Bulletproofs: (2*log2(64)+9) elements x 32B (ePrint 2017/1066 abstract)
+  STARK: production band 50-200 KB (StarkNet/Cairo, Plonky2/3); asymptotic O(log^2 n) (ePrint 2018/046)
+  Ligero: MODEL: sqrt-scaling from CCS'17 anchor (44 KB @ ~27k-gate SHA-256 preimage, 2^-40 soundness)
+  Aurora: upper bound <250 KB @ 128-bit security for several-million constraints (EUROCRYPT 2019 abstract)
+  LaBRADOR: MODEL: at/below published 2^10 point (47 KB @ 2^10, 58 KB @ 2^20, CRYPTO 2023)
+
+Scaling factors from 2^10 constraints (bases differ per scheme — see below):
+  Groth16: 1024=x1.00  65536=x1.00  1048576=x1.00  16777216=x1.00
+  PLONK: 1024=x1.00  65536=x1.00  1048576=x1.00  16777216=x1.00
+  Bulletproofs: n/a — fixed-size 64-bit range proof; does not scale with constraint count
+  STARK: 1024=x1.00  65536=x2.56  1048576=x4.00  16777216=x5.76
+  Ligero: 1024=x1.00  65536=x8.00  1048576=x32.00  16777216=x128.00
+  Aurora: 1024=x1.00  65536=x2.56  1048576=x4.00  16777216=x5.76
+  LaBRADOR: 1024=x1.00  65536=x1.14  1048576=x1.23  16777216=unmodelled
+
+Scaling bases:
+  Groth16: constant: closed-form proof size is independent of constraint count
+  PLONK: constant: closed-form proof size is independent of constraint count
+  Bulletproofs: not applicable: a 64-bit range proof is fixed-size and does not scale with R1CS constraint count
+  STARK: illustrative only: asymptotic O(log^2 n) ratio on the production band, not a measured or model-derived point growth
+  Ligero: model-derived: sqrt-scaling law of the pack's anchored Ligero model (ratio sqrt(n2/n1))
+  Aurora: illustrative only: asymptotic O(log^2 n) ratio on the published upper bound, not a measured or model-derived point growth
+  LaBRADOR: model-derived within the published anchors (47,000 at 2^10, 58,000 at 2^20); unmodelled beyond 2^20
+

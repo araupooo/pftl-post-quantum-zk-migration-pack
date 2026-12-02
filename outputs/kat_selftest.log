@@ -1,0 +1,51 @@
+=== zero-knowledge toy-model self-tests ===
+
+PASS merkle/valid-proof-verifies
+PASS merkle/tampered-leaf-fails
+PASS merkle/tampered-proof-fails
+PASS merkle/wrong-root-fails
+PASS merkle/proof-len-log2 — proof_len=10 for 1024 leaves
+PASS merkle/proof-len-16
+PASS merkle/root-stable-across-index
+PASS poly/opening-verifies
+PASS poly/tampered-evaluation-fails
+PASS poly/challenge-in-domain
+PASS fiat-shamir/deterministic
+PASS fiat-shamir/transcript-sensitive
+PASS toy-curve/group-law-commutativity
+PASS toy-curve/dlp-recovered — recovered=150000 secret=150000
+PASS toy-curve/dlp-beyond-bound-not-found
+PASS toy-curve/generator-on-curve
+PASS toy-curve/identity
+PASS toy-curve/inverse-is-infinity
+PASS formula/groth16-128-bytes — got 128
+PASS formula/groth16-sapling-192-bytes
+PASS formula/plonk-480-bytes — got 480
+PASS formula/bulletproofs-672-bytes — got 672
+PASS formula/bulletproofs-32bit-608-bytes — got 608
+PASS formula/labrador-58KB-at-2^20 — got 58000
+PASS formula/labrador-47KB-at-2^10 — got 47000
+PASS formula/ligero-anchor-44KB — got 44000
+PASS formula/ligero-grows-with-n
+PASS formula/scaling-groth16-constant
+PASS formula/scaling-ligero-sqrt16
+PASS formula/scaling-stark-log2-squared
+PASS formula/groth16-sapling-192-bytes-computed
+PASS formula/labrador-unmodelled-beyond-2^20
+PASS formula/scaling-bulletproofs-not-applicable
+PASS formula/scaling-labrador-2^20-ratio
+PASS registry/Groth16-shor-flag-agrees — class=pairing-dlp
+PASS registry/PLONK-shor-flag-agrees — class=discrete-log
+PASS registry/Bulletproofs-shor-flag-agrees — class=discrete-log
+PASS registry/STARK-shor-flag-agrees — class=hash
+PASS registry/Ligero-shor-flag-agrees — class=hash
+PASS registry/Aurora-shor-flag-agrees — class=hash
+PASS registry/LaBRADOR-shor-flag-agrees — class=lattice
+PASS registry/dlp-systems-vulnerable
+PASS registry/hash-lattice-systems-safe
+PASS registry/groth16-setup-per-circuit
+PASS registry/stark-setup-none
+PASS registry/plonk-setup-universal
+PASS registry/wrong-label-caught — Groth16 relabelled as hash-based is caught by the derivation
+
+RESULT: all 47 KAT self-tests PASSED
